@@ -1,0 +1,761 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "📊 Mood Analytics",
+      "type": "row"
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "continuous-BlYlRd" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Mood Score",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "scheme",
+            "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 6,
+            "scaleDistribution": { "type": "linear" },
+            "showPoints": "auto",
+            "spanNulls": 86400000,
+            "stacking": { "group": "A", "mode": "none" },
+            "thresholdsStyle": { "mode": "off" }
+          },
+          "mappings": [
+            { "options": { "1": { "text": "Awful" } }, "type": "value" },
+            { "options": { "2": { "text": "Bad" } }, "type": "value" },
+            { "options": { "3": { "text": "Okay" } }, "type": "value" },
+            { "options": { "4": { "text": "Good" } }, "type": "value" },
+            { "options": { "5": { "text": "Great" } }, "type": "value" }
+          ],
+          "min": 1,
+          "max": 5,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "#d32f2f", "value": null },
+              { "color": "#f57c00", "value": 2 },
+              { "color": "#fbc02d", "value": 3 },
+              { "color": "#7cb342", "value": 4 },
+              { "color": "#2e7d32", "value": 5 }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 16, "x": 0, "y": 1 },
+      "id": 1,
+      "options": {
+        "legend": { "calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "bottom" },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "title": "Mood Score Over Time",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  m.logged_at_utc AS time,\n  mo.score AS value,\n  mo.name AS metric\nFROM moment m\nJOIN mood mo ON mo.id = m.primary_mood_id\nWHERE $__timeFilter(m.logged_at_utc)\n  AND m.user_id = '${USER_ID}'\nORDER BY m.logged_at_utc ASC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": { "hideFrom": { "legend": false, "tooltip": false, "viz": false } },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "positive" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#4caf50", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "neutral" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#ffc107", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "negative" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "#f44336", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 8, "x": 16, "y": 1 },
+      "id": 2,
+      "options": {
+        "displayLabels": ["percent", "name"],
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "pieType": "donut",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "title": "Mood Category Distribution",
+      "type": "piechart",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  mo.category AS category,\n  COUNT(*) AS count\nFROM moment m\nJOIN mood mo ON mo.id = m.primary_mood_id\nWHERE $__timeFilter(m.logged_at_utc)\n  AND m.user_id = '${USER_ID}'\nGROUP BY mo.category\nORDER BY count DESC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "continuous-BlYlRd" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Avg Score",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "scheme",
+            "lineInterpolation": "smooth",
+            "lineWidth": 3,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": { "group": "A", "mode": "none" }
+          },
+          "min": 1,
+          "max": 5,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 10 },
+      "id": 3,
+      "options": {
+        "legend": { "calcs": ["mean"], "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "single" }
+      },
+      "title": "Daily Average Mood Score",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  $__timeGroup(m.logged_at_utc, '1d') AS time,\n  AVG(mo.score) AS \"avg_mood\"\nFROM moment m\nJOIN mood mo ON mo.id = m.primary_mood_id\nWHERE $__timeFilter(m.logged_at_utc)\n  AND m.user_id = '${USER_ID}'\nGROUP BY 1\nORDER BY 1 ASC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 10 },
+      "id": 4,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 16,
+        "minVizWidth": 8,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "title": "Top Moods (Frequency)",
+      "type": "bargauge",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  mo.name AS mood,\n  COUNT(*) AS count\nFROM moment m\nJOIN mood mo ON mo.id = m.primary_mood_id\nWHERE $__timeFilter(m.logged_at_utc)\n  AND m.user_id = '${USER_ID}'\nGROUP BY mo.name\nORDER BY count DESC\nLIMIT 15",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 },
+      "id": 200,
+      "title": "✍️ Writing Analytics",
+      "type": "row"
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "blue", "mode": "fixed" },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 19 },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "title": "🔥 Current Streak",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH writing_days AS (\n  SELECT DISTINCT CAST(m.logged_date_tz AS TEXT) AS day\n  FROM entry e\n  JOIN moment m ON m.id = e.moment_id\n  WHERE e.is_draft = false\n    AND e.user_id = '${USER_ID}'\n), day_parts AS (\n  SELECT\n    day,\n    CAST(SUBSTR(day, 1, 4) AS INTEGER) AS year_num,\n    CAST(SUBSTR(day, 6, 2) AS INTEGER) AS month_num,\n    CAST(SUBSTR(day, 9, 2) AS INTEGER) AS day_num\n  FROM writing_days\n), day_numbers AS (\n  SELECT\n    day,\n    day_num\n      + CAST((153 * (month_num + 12 * leap_month_adj - 3) + 2) / 5 AS INTEGER)\n      + 365 * (year_num + 4800 - leap_month_adj)\n      + CAST((year_num + 4800 - leap_month_adj) / 4 AS INTEGER)\n      - CAST((year_num + 4800 - leap_month_adj) / 100 AS INTEGER)\n      + CAST((year_num + 4800 - leap_month_adj) / 400 AS INTEGER)\n      - 32045 AS day_serial\n  FROM (\n    SELECT\n      day,\n      year_num,\n      month_num,\n      day_num,\n      CAST((14 - month_num) / 12 AS INTEGER) AS leap_month_adj\n    FROM day_parts\n  ) p\n), ordered_days AS (\n  SELECT day_serial, ROW_NUMBER() OVER (ORDER BY day_serial DESC) AS seq\n  FROM day_numbers\n), streak_groups AS (\n  SELECT day_serial, seq, day_serial + seq AS streak_group\n  FROM ordered_days\n), streaks AS (\n  SELECT MAX(day_serial) AS streak_end_serial, COUNT(*) AS streak_len\n  FROM streak_groups\n  GROUP BY streak_group\n)\nSELECT COALESCE((\n  SELECT streak_len\n  FROM streaks\n  WHERE streak_end_serial = (SELECT MAX(day_serial) FROM day_numbers)\n  LIMIT 1\n), 0) AS \"Current Streak (days)\"",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "orange", "mode": "fixed" },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 19 },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "title": "🏆 Longest Streak",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH writing_days AS (\n  SELECT DISTINCT CAST(m.logged_date_tz AS TEXT) AS day\n  FROM entry e\n  JOIN moment m ON m.id = e.moment_id\n  WHERE e.is_draft = false\n    AND e.user_id = '${USER_ID}'\n), day_parts AS (\n  SELECT\n    day,\n    CAST(SUBSTR(day, 1, 4) AS INTEGER) AS year_num,\n    CAST(SUBSTR(day, 6, 2) AS INTEGER) AS month_num,\n    CAST(SUBSTR(day, 9, 2) AS INTEGER) AS day_num\n  FROM writing_days\n), day_numbers AS (\n  SELECT\n    day,\n    day_num\n      + CAST((153 * (month_num + 12 * leap_month_adj - 3) + 2) / 5 AS INTEGER)\n      + 365 * (year_num + 4800 - leap_month_adj)\n      + CAST((year_num + 4800 - leap_month_adj) / 4 AS INTEGER)\n      - CAST((year_num + 4800 - leap_month_adj) / 100 AS INTEGER)\n      + CAST((year_num + 4800 - leap_month_adj) / 400 AS INTEGER)\n      - 32045 AS day_serial\n  FROM (\n    SELECT\n      day,\n      year_num,\n      month_num,\n      day_num,\n      CAST((14 - month_num) / 12 AS INTEGER) AS leap_month_adj\n    FROM day_parts\n  ) p\n), ordered_days AS (\n  SELECT day_serial, ROW_NUMBER() OVER (ORDER BY day_serial DESC) AS seq\n  FROM day_numbers\n), streak_groups AS (\n  SELECT day_serial, seq, day_serial + seq AS streak_group\n  FROM ordered_days\n), streaks AS (\n  SELECT COUNT(*) AS streak_len\n  FROM streak_groups\n  GROUP BY streak_group\n)\nSELECT COALESCE(MAX(streak_len), 0) AS \"Longest Streak (days)\"\nFROM streaks",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "purple", "mode": "fixed" },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 19 },
+      "id": 7,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "title": "📝 Total Entries",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS \"Total Entries\"\nFROM entry e\nWHERE e.is_draft = false\n  AND e.user_id = '${USER_ID}'",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "green", "mode": "fixed" },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 19 },
+      "id": 8,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "title": "📖 Total Words",
+      "type": "stat",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(SUM(e.word_count), 0) AS \"Total Words\"\nFROM entry e\nWHERE e.is_draft = false\n  AND e.user_id = '${USER_ID}'",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "dark-blue", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Entries",
+            "axisPlacement": "auto",
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "gradientMode": "hue",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "showPoints": "never",
+            "stacking": { "group": "A", "mode": "none" }
+          },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 23 },
+      "id": 9,
+      "options": {
+        "legend": { "calcs": ["sum", "mean"], "displayMode": "table", "placement": "bottom" },
+        "tooltip": { "mode": "single" }
+      },
+      "title": "Entries Per Day",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  $__timeGroup(m.logged_at_utc, '1d') AS time,\n  COUNT(e.id) AS \"entries\"\nFROM entry e\nJOIN moment m ON m.id = e.moment_id\nWHERE $__timeFilter(m.logged_at_utc)\n  AND e.is_draft = false\n  AND e.user_id = '${USER_ID}'\nGROUP BY 1\nORDER BY 1 ASC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "dark-purple", "mode": "fixed" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Words",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "scheme",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "stacking": { "group": "A", "mode": "none" }
+          },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 23 },
+      "id": 10,
+      "options": {
+        "legend": { "calcs": ["sum", "mean", "max"], "displayMode": "table", "placement": "bottom" },
+        "tooltip": { "mode": "single" }
+      },
+      "title": "Word Count Trend",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  $__timeGroup(m.logged_at_utc, '1d') AS time,\n  COALESCE(SUM(e.word_count), 0) AS \"words\"\nFROM entry e\nJOIN moment m ON m.id = e.moment_id\nWHERE $__timeFilter(m.logged_at_utc)\n  AND e.is_draft = false\n  AND e.user_id = '${USER_ID}'\nGROUP BY 1\nORDER BY 1 ASC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "align": "auto",
+            "cellOptions": { "type": "auto" },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "entries" },
+            "properties": [{ "id": "custom.cellOptions", "value": { "mode": "gradient", "type": "gauge" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "total_words" },
+            "properties": [{ "id": "custom.cellOptions", "value": { "mode": "gradient", "type": "gauge" } }]
+          }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 31 },
+      "id": 11,
+      "options": {
+        "cellHeight": "sm",
+        "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": true },
+        "showHeader": true,
+        "sortBy": [{ "desc": true, "displayName": "entries" }]
+      },
+      "title": "Journal Breakdown",
+      "type": "table",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  j.title AS journal,\n  COUNT(e.id) AS entries,\n  COALESCE(SUM(e.word_count), 0) AS total_words,\n  CASE WHEN COUNT(e.id) > 0\n    THEN ROUND((1.0 * COALESCE(SUM(e.word_count), 0)) / COUNT(e.id), 1)\n    ELSE 0\n  END AS avg_words_per_entry,\n  MAX(m.logged_at_utc) AS last_entry\nFROM journal j\nLEFT JOIN entry e ON e.journal_id = j.id AND e.is_draft = false AND e.user_id = '${USER_ID}'\nLEFT JOIN moment m ON m.id = e.moment_id\nWHERE j.user_id = '${USER_ID}'\n  AND (m.id IS NULL OR $__timeFilter(m.logged_at_utc))\nGROUP BY j.id, j.title\nORDER BY entries DESC, j.title ASC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 39 },
+      "id": 300,
+      "title": "🏃 Activity & Goal Tracking",
+      "type": "row"
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "axisLabel": "Times Logged",
+            "axisPlacement": "auto",
+            "fillOpacity": 70,
+            "gradientMode": "hue",
+            "lineWidth": 1,
+            "scaleDistribution": { "type": "linear" }
+          },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 40 },
+      "id": 12,
+      "options": {
+        "barRadius": 0.1,
+        "barWidth": 0.7,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": { "calcs": [], "displayMode": "list", "placement": "bottom" },
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": { "mode": "single" },
+        "xTickLabelRotation": 0
+      },
+      "title": "Top Activities",
+      "type": "barchart",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  a.name AS activity,\n  COUNT(*) AS times_logged\nFROM moment_mood_activity mma\nJOIN activity a ON a.id = mma.activity_id\nJOIN moment m ON m.id = mma.moment_id\nWHERE mma.activity_id IS NOT NULL\n  AND $__timeFilter(m.logged_at_utc)\n  AND m.user_id = '${USER_ID}'\nGROUP BY a.name\nORDER BY times_logged DESC\nLIMIT 20",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "#d32f2f", "value": null },
+              { "color": "#f57c00", "value": 30 },
+              { "color": "#fbc02d", "value": 50 },
+              { "color": "#7cb342", "value": 70 },
+              { "color": "#2e7d32", "value": 90 }
+            ]
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 6, "x": 12, "y": 40 },
+      "id": 13,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "title": "Goal Completion Rate",
+      "type": "gauge",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  CASE WHEN COUNT(*) > 0\n    THEN ROUND(100.0 * SUM(CASE WHEN gl.status = 'success' THEN 1 ELSE 0 END) / COUNT(*), 1)\n    ELSE 0\n  END AS \"Completion %\"\nFROM goal_log gl\nWHERE $__timeFilter(gl.created_at)\n  AND gl.user_id = '${USER_ID}'",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "axisLabel": "Completions",
+            "drawStyle": "bars",
+            "fillOpacity": 50,
+            "gradientMode": "hue",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "showPoints": "never",
+            "stacking": { "group": "A", "mode": "normal" }
+          },
+          "mappings": [],
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 9, "w": 6, "x": 18, "y": 40 },
+      "id": 14,
+      "options": {
+        "legend": { "calcs": [], "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "title": "Goal Completions Over Time",
+      "type": "timeseries",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  $__timeGroup(gl.created_at, '1d') AS time,\n  g.title AS metric,\n  SUM(CASE WHEN gl.status = 'success' THEN 1 ELSE 0 END) AS value\nFROM goal_log gl\nJOIN goal g ON g.id = gl.goal_id\nWHERE $__timeFilter(gl.created_at)\n  AND gl.user_id = '${USER_ID}'\n  AND g.user_id = '${USER_ID}'\n  AND g.archived_at IS NULL\nGROUP BY 1, g.title\nORDER BY 1 ASC",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 49 },
+      "id": 400,
+      "title": "📍 Context & Tags",
+      "type": "row"
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "continuous-BlYlRd" },
+          "custom": {
+            "axisBorderShow": false,
+            "axisColorMode": "text",
+            "axisLabel": "Avg Mood",
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "gradientMode": "scheme",
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": { "group": "A", "mode": "none" }
+          },
+          "min": 1,
+          "max": 5,
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 50 },
+      "id": 15,
+      "options": {
+        "barRadius": 0.1,
+        "barWidth": 0.7,
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "legend": { "calcs": [], "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "single" }
+      },
+      "title": "Activity ↔ Mood Correlation",
+      "type": "barchart",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  a.name AS activity,\n  ROUND(AVG(mo.score), 2) AS avg_mood_score\nFROM moment_mood_activity mma\nJOIN activity a ON a.id = mma.activity_id\nJOIN moment m ON m.id = mma.moment_id\nJOIN mood mo ON mo.id = m.primary_mood_id\nWHERE mma.activity_id IS NOT NULL\n  AND $__timeFilter(m.logged_at_utc)\n  AND m.user_id = '${USER_ID}'\nGROUP BY a.name\nHAVING COUNT(*) >= 3\nORDER BY avg_mood_score DESC\nLIMIT 15",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": "Journiv",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "mappings": [],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 50 },
+      "id": 16,
+      "options": {
+        "displayLabels": ["percent", "name"],
+        "legend": { "displayMode": "table", "placement": "right" },
+        "pieType": "donut",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": true },
+        "tooltip": { "mode": "single" }
+      },
+      "title": "Top Tags",
+      "type": "piechart",
+      "targets": [
+        {
+          "datasource": "Journiv",
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  t.name AS tag,\n  COUNT(*) AS count\nFROM moment_tag_link mtl\nJOIN tag t ON t.id = mtl.tag_id\nJOIN moment m ON m.id = mtl.moment_id\nWHERE $__timeFilter(m.logged_at_utc)\n  AND m.user_id = '${USER_ID}'\n  AND t.user_id = '${USER_ID}'\nGROUP BY t.name\nORDER BY count DESC\nLIMIT 10",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": ["journiv", "analytics", "mood"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": false, "text": "", "value": "" },
+        "datasource": "Journiv",
+        "definition": "SELECT CAST(id AS TEXT) AS __value, COALESCE(NULLIF(TRIM(name), ''), email, CAST(id AS TEXT)) AS __text FROM \"user\" ORDER BY COALESCE(NULLIF(TRIM(name), ''), email, CAST(id AS TEXT))",
+        "hide": 0,
+        "includeAll": false,
+        "label": "User",
+        "multi": false,
+        "name": "USER_ID",
+        "options": [],
+        "query": "SELECT CAST(id AS TEXT) AS __value, COALESCE(NULLIF(TRIM(name), ''), email, CAST(id AS TEXT)) AS __text FROM \"user\" ORDER BY COALESCE(NULLIF(TRIM(name), ''), email, CAST(id AS TEXT))",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-90d", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Journiv Analytics",
+  "uid": "journiv-analytics",
+  "version": 1,
+  "weekStart": ""
+}
