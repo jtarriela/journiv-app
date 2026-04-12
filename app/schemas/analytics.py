@@ -3,9 +3,9 @@ Analytics schemas.
 """
 import uuid
 from datetime import date, datetime
-from typing import Optional
+from typing import Any, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_serializer
 
 from app.schemas.base import TimestampMixin
 
@@ -19,6 +19,12 @@ class WritingStreakBase(BaseModel):
     total_entries: int = 0
     total_words: int = 0
     average_words_per_entry: float = 0.0
+
+    @model_serializer(mode="wrap")
+    def serialize_without_none_dates(self, handler) -> dict[str, Any]:
+        """Preserve the historic contract that unset streak dates are omitted."""
+        payload = handler(self)
+        return {key: value for key, value in payload.items() if value is not None}
 
 
 class WritingStreakResponse(WritingStreakBase, TimestampMixin):
